@@ -1,0 +1,156 @@
+<!--
+Megan Townsend
+WEB 115
+Final Project
+-->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Final Project - Task Manager</title>
+</head>
+
+<body>
+<h1 style="text-align: center;">Task Manager</h1>
+
+    <!--Users should be able to submit tasks via the form-->
+    <form id="Task Form">
+
+        <!--An input field where users can enter a task name-->
+        <input type="text" id="taskName" name="task" required>
+
+        <!--A dropdown menu to select task priority (High, Medium, Low)-->
+        <select name="priority" id="priority">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <!--A checkbox for marking a task as important-->
+        <input type="checkbox" id="important" name="important">
+        <label for="important">Important</label>
+
+        <!--A submit button to add the task to the list-->
+        <button type="submit" id="submit">Add Task</button>
+    
+    </form>
+    <div id="taskmanager">
+
+        <table id="taskTable" border="1">
+            <tbody>
+                <tr>
+                    <th>Task</th>
+                    <th>Priority</th>
+                    <th>Date Added</th>
+                    <th>Delete Task</th>
+                    <th>Task Complete</th>
+                </tr>
+            </tbody>
+        </table>
+        
+    </div>
+
+<script>
+
+    let taskId = 0;
+    const taskArray = [];
+
+    const form = document.getElementById('Task Form');
+    form.style.textAlign = "center";
+       
+    var table = document.getElementById("taskTable");
+    table.style.width = window.innerWidth + 'px';
+    table.style.marginTop = '20px';
+
+    /* A button for deleting a task */
+    delButton = '<input type="button" value="Delete" onclick="deleteTask()">';
+
+    /* A checkbox for marking a task as completed (or done) */
+    doneBox = '<input type="checkbox" id="done" name="Done" onclick="completeTask()"><label for="done">Done</label>';
+
+    function submitTask() {
+
+        taskId++;
+
+        if (document.getElementById('taskName').value == "") {
+            alert("Please enter a task");
+        }
+
+        const task = {id: taskId,
+            name: document.getElementById('taskName').value,
+            priority: document.getElementById('priority').value,
+            isImportant: document.getElementById('important').checked,
+            isCompleted: false,
+            date: new Date()
+        }
+
+        taskArray.push(task);
+
+        /* Every time a task is added, updated, or deleted, the full task list must be logged in the console */
+        console.log(JSON.stringify(taskArray, null, "\t"));
+        displayTasks(task);
+    };
+    
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        submitTask();
+    });
+
+    /* Tasks must be displayed dynamically in the #taskmanager div using .innerHTML */
+    function displayTasks(tasks) {    
+
+        let task = "";
+        task = tasks.name;
+        priority = tasks.priority;
+        date = tasks.date.toDateString();
+        important = tasks.isImportant;
+
+        var row = document.createElement("tr");
+        var cell1 = document.createElement("td");
+        var cell2 = document.createElement("td");
+        var cell3 = document.createElement("td");
+        var cell4 = document.createElement("td");
+        var cell5 = document.createElement("td");
+        cell1.innerHTML = task;
+        cell2.innerHTML = priority;
+        cell3.innerHTML = date;
+        cell4.innerHTML = delButton;
+        cell5.innerHTML = doneBox;
+
+        /* Highlight important tasks in red */
+        if (important) {
+            row.style.backgroundColor = "red";
+        }
+
+        row.appendChild(cell1);
+        row.appendChild(cell2);
+        row.appendChild(cell3);
+        row.appendChild(cell4);
+        row.appendChild(cell5);
+        table.appendChild(row);  
+    }
+    
+    /* Users must be able to delete tasks */
+    function deleteTask() {
+        console.log("Deleting task");
+        var td = event.target.parentNode;
+        var tr = td.parentNode;
+        tr.parentNode.removeChild(tr);
+        row = event.target.closest('tr').rowIndex;
+        row = row-1;
+        taskArray.splice(row, 1);
+        console.log(JSON.stringify(taskArray, null, "\t"));
+    }
+
+    /* Completed tasks must have a strikethrough */
+    function completeTask() {
+        console.log("Marking complete");
+        event.target.parentNode.parentNode.style.textDecoration = "line-through";
+        row = event.target.closest('tr').rowIndex;
+        row = row-1;
+        taskArray[row].isCompleted = true;
+        console.log(JSON.stringify(taskArray, null, "\t"));
+    }
+
+</script>
+
+</body>
